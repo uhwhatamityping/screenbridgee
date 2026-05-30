@@ -84,7 +84,9 @@ export default function Viewer() {
             sb.addEventListener('updateend', () => {
               if (chunkQueue.current.length > 0 && !sb.updating) {
                 try {
-                  sb.appendBuffer(chunkQueue.current.shift()!);
+                  if (mediaSourceRef.current?.readyState === 'open') {
+                    sb.appendBuffer(chunkQueue.current.shift()!);
+                  }
                 } catch (e) {
                   console.error("Error appending audio buffer", e);
                 }
@@ -152,7 +154,7 @@ export default function Viewer() {
 
     socket.on("audio_chunk", (chunk: ArrayBuffer) => {
       setIsAudioAvailable(true);
-      if (!sourceBufferRef.current) {
+      if (!sourceBufferRef.current || mediaSourceRef.current?.readyState !== 'open') {
         chunkQueue.current.push(chunk);
         return;
       }
